@@ -8,15 +8,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.navigation.NavHost
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import jp.co.human.localmote.ui.theme.LocalMoteTheme
 import jp.co.human.localmote.ui.screen.LoginScreen
 import jp.co.human.localmote.ui.screen.ScreenFrame
@@ -79,8 +79,34 @@ fun App(){
         composable("home"){
             HomeScreen(onLogout = {nav.popBackStack()  })
         }
+        composable("db"){
+            DatabaseCheckScreen()
+        }
     }
 }
+
+@Composable
+fun DatabaseCheckScreen(){
+    val context = LocalContext.current
+    val db = remember { DbProvider.get(context) }
+    val scope = rememberCoroutineScope()
+    val result = remember { mutableStateOf("") }
+
+    ScreenFrame {
+        Button(
+            onClick = {
+                scope.launch {
+                    result.value = "登録件数: ${db.userDao().count()}"
+                }
+            }
+        ) {
+            Text("DBを確認")
+        }
+
+        Text(result.value)
+    }
+}
+
 
 
 
@@ -90,7 +116,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             LocalMoteTheme {
-               App()
+            //DatabaseCheckScreen()
+            App()
 
                 /*Scaffold { innerPadding ->
                     Column(
