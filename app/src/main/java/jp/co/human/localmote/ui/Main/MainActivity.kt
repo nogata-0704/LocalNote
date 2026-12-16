@@ -8,8 +8,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavHost
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -30,22 +32,22 @@ fun MainScreen() {
     val messageId = rememberSaveable { mutableStateOf("") }
     val messagePassword = rememberSaveable { mutableStateOf("") }
 
-        Text("ログイン")
+    Text("ログイン")
 
-        Button(
-            onClick = {
-                loginId.value = ""
-                password.value = ""
-                messageId.value = ""
-                messagePassword.value = ""
-            }
-        ) {
-            Text("クリア")
+    Button(
+        onClick = {
+            loginId.value = ""
+            password.value = ""
+            messageId.value = ""
+            messagePassword.value = ""
         }
-
-        Text(messageId.value)
-        Text(messagePassword.value)
+    ) {
+        Text("クリア")
     }
+
+    Text(messageId.value)
+    Text(messagePassword.value)
+}
 
 
 fun loginError(id: String,password: String): String{
@@ -75,7 +77,7 @@ fun App(){
             LoginScreen(onLogin = {nav.navigate("home")})
         }
         composable("home"){
-            HomeScreen(onLogout = {nav.popBackStack()   })
+            HomeScreen(onLogout = {nav.popBackStack()  })
         }
     }
 }
@@ -88,7 +90,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             LocalMoteTheme {
-                ScreenFrame { LoginScreen(onLogin) }
+               App()
 
                 /*Scaffold { innerPadding ->
                     Column(
@@ -102,3 +104,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+

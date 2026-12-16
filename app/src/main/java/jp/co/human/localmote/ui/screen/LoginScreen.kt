@@ -1,3 +1,4 @@
+
 package jp.co.human.localmote.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +46,7 @@ fun LoginScreen(onLogin: () -> Unit) {
         )
         TextField(
             value = password.value,
-            onValueChange = {loginId.value = it},
+            onValueChange = {password.value = it},
             label = {Text("パスワード")},
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true,
@@ -60,8 +61,7 @@ fun LoginScreen(onLogin: () -> Unit) {
                     password.value = ""
                     onLogin()
                 }
-            }
-        ) {
+            }) {
             Text("ログイン")
         }
         Text(message.value)
