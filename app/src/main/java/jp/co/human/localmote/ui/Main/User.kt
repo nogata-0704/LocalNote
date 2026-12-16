@@ -8,4 +8,6 @@ data class User(
     @PrimaryKey val loginId: String,
     val password: String,
     val name: String
+
+
 )

@@ -1,0 +1,63 @@
+package jp.co.human.localmote.ui.screen
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import jp.co.human.localmote.ui.Main.DbProvider
+import kotlinx.coroutines.launch
+import jp.co.human.localmote.ui.theme.LocalMoteTheme
+import jp.co.human.localmote.ui.screen.LoginScreen
+import jp.co.human.localmote.ui.screen.ScreenFrame
+
+
+@Composable
+fun RegisterScreen(onDone: () -> Unit) {
+    val context = LocalContext.current
+    val dao = remember { DbProvider.get(context).userDao() }
+    val scope = rememberCoroutineScope()
+    val id = rememberSaveable { mutableStateOf("") }
+    val pass = rememberSaveable { mutableStateOf("") }
+    val name = rememberSaveable { mutableStateOf("") }
+    val error = remember { mutableStateOf("") }
+    val saving = remember { mutableStateOf(false) }
+
+    ScreenFrame {
+        Text("新規ユーザー登録")
+        TextField(
+            id.value, { id.value = it },
+            label = { Text("ID") })
+        TextField(
+            pass.value, { pass.value = it },
+            label = { Text("パスワード") },
+            visualTransformation = PasswordVisualTransformation()
+        )
+        TextField(
+            name.value, { name.value = it },
+            label = { Text("名前") })
+
+        Button(enabled = !saving.value, onClick = {
+            if (id.value.isBlank() || pass.value.isBlank()
+                || name.value.isBlank()
+            ) {
+                error.value = "すべて入力してください"
+                return@Button
+            }
+            saving.value = true
+
+        })
+    }
+}
