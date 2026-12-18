@@ -11,4 +11,7 @@ interface UserDao{
 
     @Query ("SELECT * FROM users WHERE loginId = :id LIMIT 1")
     suspend fun findById(id: String):User?
+
+    @Query("UPDATE users SET name = :name WHERE loginId = :id")
+    suspend fun updateName(id: String, name: String):Int
 }
