@@ -73,10 +73,16 @@ fun HomeScreen(onLogout: () -> Unit){
 @Composable
 fun App(){
     val nav = rememberNavController()
+    val userId = rememberSaveable{mutableStateOf("") }
     NavHost(navController = nav, startDestination = "login"){
         composable("login"){
             LoginScreen(
-                //onLogin = {nav.navigate("home")},
+                onLogin = {id ->
+                    userId.value = id
+                    nav.navigate("home"){
+                        popUpTo("loginId"){inclusive = true}
+                    }
+                },
                 onRegister = {nav.navigate("register")}
             )
         }
@@ -85,7 +91,12 @@ fun App(){
         }
 
         composable("home"){
-            HomeScreen(onLogout = {nav.popBackStack()  })
+            HomeScreen(onLogout = {
+                userId.value = ""
+                nav.navigate(("login")){
+                    popUpTo("home"){inclusive = true}
+                }
+            })
         }
         composable("db"){
             DatabaseCheckScreen()

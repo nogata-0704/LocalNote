@@ -14,12 +14,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.LifecycleRegistry
-import jp.co.human.localmote.ui.Main.loginError
+import jp.co.human.localmote.ui.Main.DbProvider
+import kotlinx.coroutines.launch
 
 @Composable
 fun ScreenFrame(content: @Composable ColumnScope.() -> Unit) {
@@ -33,10 +36,15 @@ fun ScreenFrame(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun LoginScreen(onRegister: () -> Unit) {
+fun LoginScreen(onLogin: (String) -> Unit, onRegister: () -> Unit) {
     val loginId = rememberSaveable { mutableStateOf("") }
     val password = rememberSaveable { mutableStateOf("") }
     val message = rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+    val dao = remember { DbProvider.get(context).userDao() }
+    val scope = rememberCoroutineScope()
+    val busy = remember { mutableStateOf(false) }
+
     ScreenFrame {
         Text("ログイン")
 
@@ -58,18 +66,30 @@ fun LoginScreen(onRegister: () -> Unit) {
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-        Button(
-            onClick = {
-                message.value = loginError(
-                    loginId.value.trim(),password.value
-                )
-                if (message.value.isEmpty()){
-                    password.value = ""
-                    //onLogin()
+        Button(enabled = !busy.value, onClick = {
+          if (loginId.value.isBlank() || password.value.isBlank()){
+              message.value = "IDとパスワードを入力してください"
+              return@Button
+          }
+            busy.value = true
+            scope.launch {
+                try {
+                    val user = dao.findById(loginId.value.trim())
+                    if (user != null && user.password == password.value) {
+                        password.value = ""
+                        message.value = ""
+                        onLogin(user.loginId)
+                    } else {
+                        message.value = "IDまたはパスワードが違います"
+                    }
+                }catch (e: androidx.sqlite.SQLiteException){
+                    message.value = "DBの読み込みに失敗しました"
+                }finally {
+                    busy.value = false
                 }
-            }) {
+            }
+        }){
             Text("ログイン")
         }
-        Text(message.value)
     }
 }
