@@ -2,6 +2,8 @@ package jp.co.human.localmote.ui.Main
 
 
 import android.os.Bundle
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -9,8 +11,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 import jp.co.human.localmote.ui.theme.LocalMoteTheme
 import jp.co.human.localmote.ui.screen.LoginScreen
+import jp.co.human.localmote.ui.screen.RegisterScreen
 import jp.co.human.localmote.ui.screen.ScreenFrame
 
 @Composable
@@ -74,8 +75,15 @@ fun App(){
     val nav = rememberNavController()
     NavHost(navController = nav, startDestination = "login"){
         composable("login"){
-            LoginScreen(onLogin = {nav.navigate("home")})
+            LoginScreen(
+                //onLogin = {nav.navigate("home")},
+                onRegister = {nav.navigate("register")}
+            )
         }
+        composable("register"){
+            RegisterScreen(onDone = {nav.popBackStack()})
+        }
+
         composable("home"){
             HomeScreen(onLogout = {nav.popBackStack()  })
         }

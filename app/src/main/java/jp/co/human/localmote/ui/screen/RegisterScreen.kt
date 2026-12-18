@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import jp.co.human.localmote.ui.Main.DbProvider
+import jp.co.human.localmote.ui.Main.User
 import kotlinx.coroutines.launch
 import jp.co.human.localmote.ui.theme.LocalMoteTheme
 import jp.co.human.localmote.ui.screen.LoginScreen
@@ -51,13 +53,34 @@ fun RegisterScreen(onDone: () -> Unit) {
 
         Button(enabled = !saving.value, onClick = {
             if (id.value.isBlank() || pass.value.isBlank()
-                || name.value.isBlank()
-            ) {
+                || name.value.isBlank()){
                 error.value = "すべて入力してください"
                 return@Button
             }
             saving.value = true
-
-        })
+            scope.launch {
+                try{
+                    val rowId = dao.insert(
+                        User(
+                            id.value.trim(), pass.value,
+                            name.value.trim()
+                        )
+                    )
+                    if (rowId == -1L){
+                        error.value = "別のIDを使ってください"
+                    }else{
+                        onDone()
+                    }
+                }catch (
+                    e: androidx.sqlite.SQLiteException
+                ){
+                    error.value = "保存に失敗しました"
+                }finally {
+                    saving.value= false
+                }
+            }
+        }){Text("登録")}
+        Text(error.value)
+        TextButton(onClick = onDone) {Text("戻る") }
     }
 }
